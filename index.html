@@ -22,6 +22,9 @@
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 body{font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;color:var(--navy);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+/* 長押しで文字の選択・コピーや画像の保存メニューが出ないようにする */
+html,body,#stage,#stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:2px solid var(--tri);outline-offset:2px}
 /* 縦長の画面では横幅いっぱいに広げ、縦に余った分は上下に均等に振り分ける(上下の帯は画面の端までのばす) */
@@ -38,6 +41,9 @@ button:focus-visible{outline:2px solid var(--tri);outline-offset:2px}
 .btn .ic{margin-right:7.6px}
 .ic{display:block;flex:none;background:currentColor;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
 .btn.ol{background:#fff;box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
+.btn{transition:filter .08s}
+/* 押している間は少し暗くする(灰色の押せないボタンと、服そのものは除く) */
+button:not(:disabled):not(.it):active{filter:brightness(.86)}
 .btn:disabled{background:var(--gray);box-shadow:none;color:#fff;cursor:default}
 .btn svg{flex:none}
 .nav{position:absolute;border:0;background:none;padding:0;color:var(--mute)}
@@ -332,6 +338,8 @@ function fit(){const vw=innerWidth,vh=innerHeight;let k=vw/390,H=vh/k,W=390;
  const ex=(H-844)/2,exx=(W-390)/2;stage.style.width=W+'px';stage.style.height=H+'px';stage.style.setProperty('--ex',ex+'px');stage.style.setProperty('--exx',exx+'px');
  stage.style.transform=`scale(${k})`;stage.style.left=Math.max(0,(vw-W*k)/2)+'px';stage.style.top=Math.max(0,(vh-H*k)/2)+'px'}
 addEventListener('resize',fit);fit();
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());
+/* iPhoneのSafariで押している間の表示(:active)を有効にする */document.addEventListener('touchstart',()=>{},{passive:true});
 
 /* ---------- 画面遷移 ---------- */
 let hist=['home'];
