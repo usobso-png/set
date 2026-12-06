@@ -138,7 +138,7 @@ button:focus-visible{outline:2px solid var(--tri);outline-offset:2px}
 .card .dt{position:absolute;right:14px;top:14px;border:0;background:none;padding:2px;font-size:10px;font-weight:700;color:#5B8FD0;letter-spacing:.04em}
 .ov{position:absolute;left:calc(-1*var(--exx,0px));right:calc(-1*var(--exx,0px));top:calc(-1*var(--ex,0px));bottom:calc(-1*var(--ex,0px));z-index:20;background:rgba(0,0,0,.2);opacity:0;visibility:hidden;transition:.22s}
 .ov.on{opacity:1;visibility:visible}
-.pop{position:absolute;left:24px;top:249px;width:342px;height:345.7px;border-radius:17px;background:#F6FAFE}
+.pop{position:absolute;left:calc(24px + var(--exx,0px));top:calc(249px + var(--ex,0px));width:342px;height:345.7px;border-radius:17px;background:#F6FAFE}
 .pop .x{position:absolute;left:3.7px;top:7.3px;border:0;background:none;padding:8px;color:var(--mute)}
 .pop p{position:absolute;left:0;right:0;top:35.5px;margin:0;text-align:center;font-size:19px;line-height:30px;letter-spacing:.04em}
 .pop .card{left:0;top:101px;width:342px;border:0;background:none}
