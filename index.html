@@ -33,7 +33,8 @@ button:focus-visible{outline:2px solid var(--tri);outline-offset:2px}
 /* 横に余ったときは、帯・服の列・商品の列を画面の端までのばす(中身の位置はそのまま) */
 .band,.rack,.tiles{left:calc(-1*var(--exx,0px))!important;width:calc(390px + 2*var(--exx,0px))!important}
 .rack .in{margin-left:var(--exx,0px);margin-right:var(--exx,0px)}
-.tiles{padding-left:var(--exx,0px);box-sizing:border-box}.tiles::after{content:"";flex:none;width:var(--exx,0px)}
+.tiles{padding-left:var(--exx,0px);box-sizing:border-box}
+.tiles::after{content:"";flex:none;width:var(--exx,0px)}
 #stage{position:absolute;top:0;left:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;background:#fff}
 .scr{position:absolute;left:var(--exx,0px);width:390px;top:var(--ex,0px);height:844px;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
 .scr.on{opacity:1;visibility:visible;transition:opacity .28s}
@@ -153,6 +154,14 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.scr,.it,.it .ck,.load,.ov,.toast{transition:none}.spin{animation-duration:3s}}
+/* UIの左右の余白も機種に合わせる: 横に広いときは、ボタン・商品ボックスを広げ、左右のボタンは画面の端からの距離をそろえる */
+.btn,.card{left:calc(16px - var(--exx,0px));width:calc(358px + 2*var(--exx,0px))}
+.pop .btn{left:16px;width:310px}.pop .card{left:0;width:342px}
+.card .nm i{max-width:calc(170px + 2*var(--exx,0px))}
+.nav.back{left:calc(6px - var(--exx,0px))}.nav.home{left:calc(331px + var(--exx,0px))}
+.tri.l{left:calc(6.3px - var(--exx,0px))}.tri.r{left:calc(349px + var(--exx,0px))}
+.lbl{left:calc(15px - var(--exx,0px))}.menu{left:calc(16px - var(--exx,0px))}
+.sz{left:calc(16px - var(--exx,0px))}.sw{right:calc(15px - var(--exx,0px))}
 </style>
 </head>
 <body>
