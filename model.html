@@ -146,14 +146,14 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 .model-dialog{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px 24px;background:rgba(0,0,0,.20);overflow:hidden;overscroll-behavior:contain;touch-action:none}
 .model-dialog[hidden]{display:none!important}
 .model-panel{position:relative;width:min(342px,100%);max-height:min(386px,calc(100dvh - 36px));min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:17px;background:#F6FAFE;padding:18px 16px 18px;box-shadow:0 10px 30px rgba(21,39,56,.10)}
-.model-panel h2{font-size:18px;line-height:1.35;margin:0 32px 16px 0;color:var(--navy);letter-spacing:.02em}
+.model-panel h2{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .model-panel label{display:grid;grid-template-columns:110px 1fr;align-items:center;margin:10px 0;gap:10px;font-size:12px;line-height:1.4;color:var(--navy)}
 .model-panel input,.model-panel select{min-width:0;width:100%;height:40px;padding:8px 10px;border:1px solid #CDD7E0;border-radius:8px;font:inherit;font-size:16px;line-height:1.25;background:#fff;color:#232F3E;touch-action:manipulation;-webkit-user-select:text!important;user-select:text!important;box-sizing:border-box}
 .model-panel p{margin:12px 0 14px;font-size:11px;color:#506070;line-height:1.55}
-.model-panel .model-actions{display:flex;gap:8px}
+.model-panel .model-actions{display:flex;gap:10px;margin-top:4px}
 .model-panel button{flex:1;height:48px;border:1px solid #D9E2EB;border-radius:10px;background:#fff;padding:0 12px;font-size:14px;font-weight:700;color:var(--navy)}
-.model-panel button[type=submit]{background:var(--navy);border-color:var(--navy);color:#fff}
-.model-panel .model-close{position:absolute;left:8px;top:8px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;padding:0;font-size:22px;line-height:1;color:#7D93AE;display:grid;place-items:center;box-shadow:none}
+.model-panel button[type=submit]{background:var(--blue);border-color:var(--blue);color:#fff}
+.model-panel .model-close{position:absolute;left:6px;top:6px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;padding:0;font-size:22px;line-height:1;color:#7D93AE;display:grid;place-items:center;box-shadow:none}
 .model-panel .model-close:hover{background:rgba(91,143,208,.08)}
 .model-panel .model-close:focus-visible{outline:2px solid #5B8FD0;outline-offset:2px}
 .model-panel::-webkit-scrollbar{width:0;height:0}
@@ -334,6 +334,7 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
     <form class="model-panel" id="cModelForm" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cModelTitle">
       <button type="button" class="model-close" id="cModelClose" aria-label="閉じる">×</button>
       <h2 id="cModelTitle">モデル設定</h2>
+      <div style="height:18px" aria-hidden="true"></div>
       <label>モデルのタイプ<select id="cModelType"><option value="female">女性型</option><option value="male">男性型</option></select></label>
       <label>身長（cm）<input id="cHeight" type="number" inputmode="numeric" min="120" max="220" value="165" required></label>
       <label>体重（kg）<input id="cWeight" type="number" inputmode="numeric" min="25" max="200" value="55" required></label>
