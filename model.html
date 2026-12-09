@@ -143,16 +143,21 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 .model-tools{position:absolute;top:563px;left:63px;right:63px;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px}
 .model-tools small{font-size:10px;color:#56524a}
 /* The model dialog lives outside the scaled stage: it follows the visible viewport, not the 390px design canvas. */
-.model-dialog{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px 20px;background:#15273848;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y}
+.model-dialog{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px 24px;background:rgba(0,0,0,.20);overflow:hidden;overscroll-behavior:contain;touch-action:none}
 .model-dialog[hidden]{display:none!important}
-.model-panel{width:min(332px,100%);max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px;background:#fff;padding:20px;box-shadow:0 16px 48px #18243526}
-.model-panel h2{font-size:19px;margin:0 0 14px;color:var(--navy)}
-.model-panel label{display:grid;grid-template-columns:1fr 124px;align-items:center;margin:12px 0;gap:8px;font-size:13px}
-.model-panel input,.model-panel select{min-width:0;width:100%;padding:8px;border:1px solid #c6cdd3;border-radius:7px;font:inherit;font-size:16px;line-height:1.25;background:#fff;touch-action:manipulation;-webkit-user-select:text!important;user-select:text!important}
-.model-panel p{margin:12px 0;font-size:11px;color:#535e68;line-height:1.55}
+.model-panel{position:relative;width:min(342px,100%);max-height:min(386px,calc(100dvh - 36px));min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:17px;background:#F6FAFE;padding:18px 16px 18px;box-shadow:0 10px 30px rgba(21,39,56,.10)}
+.model-panel h2{font-size:18px;line-height:1.35;margin:0 32px 16px 0;color:var(--navy);letter-spacing:.02em}
+.model-panel label{display:grid;grid-template-columns:110px 1fr;align-items:center;margin:10px 0;gap:10px;font-size:12px;line-height:1.4;color:var(--navy)}
+.model-panel input,.model-panel select{min-width:0;width:100%;height:40px;padding:8px 10px;border:1px solid #CDD7E0;border-radius:8px;font:inherit;font-size:16px;line-height:1.25;background:#fff;color:#232F3E;touch-action:manipulation;-webkit-user-select:text!important;user-select:text!important;box-sizing:border-box}
+.model-panel p{margin:12px 0 14px;font-size:11px;color:#506070;line-height:1.55}
 .model-panel .model-actions{display:flex;gap:8px}
-.model-panel button{flex:1;border:1px solid #d9e0e7;border-radius:8px;background:white;padding:10px;font-size:13px}
-.model-panel button[type=submit]{background:var(--navy);color:white}
+.model-panel button{flex:1;height:48px;border:1px solid #D9E2EB;border-radius:10px;background:#fff;padding:0 12px;font-size:14px;font-weight:700;color:var(--navy)}
+.model-panel button[type=submit]{background:var(--navy);border-color:var(--navy);color:#fff}
+.model-panel .model-close{position:absolute;left:8px;top:8px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;padding:0;font-size:22px;line-height:1;color:#7D93AE;display:grid;place-items:center;box-shadow:none}
+.model-panel .model-close:hover{background:rgba(91,143,208,.08)}
+.model-panel .model-close:focus-visible{outline:2px solid #5B8FD0;outline-offset:2px}
+.model-panel::-webkit-scrollbar{width:0;height:0}
+@media (max-width:390px){.model-panel{width:calc(100% - 32px)}}
 #s-cmp [hidden]{display:none}
 
 /* 組み合わせ */
@@ -327,6 +332,7 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 
   <div class="model-dialog" id="cModelDialog" hidden>
     <form class="model-panel" id="cModelForm" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cModelTitle">
+      <button type="button" class="model-close" id="cModelClose" aria-label="閉じる">×</button>
       <h2 id="cModelTitle">モデル設定</h2>
       <label>モデルのタイプ<select id="cModelType"><option value="female">女性型</option><option value="male">男性型</option></select></label>
       <label>身長（cm）<input id="cHeight" type="number" inputmode="numeric" min="120" max="220" value="165" required></label>
@@ -4012,7 +4018,7 @@ $('#cModelEdit').onclick=()=>{
  syncModelViewport();modelForm.scrollTop=0;
  modelForm.focus({preventScroll:true});
 };
-$('#cModelCancel').onclick=closeModelDialog;
+$('#cModelCancel').onclick=closeModelDialog;$('#cModelClose').onclick=closeModelDialog;
 modelDialog.onclick=e=>{if(e.target===modelDialog)closeModelDialog()};
 modelDialog.onkeydown=e=>{
  if(e.key==='Escape'){
