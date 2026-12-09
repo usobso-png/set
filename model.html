@@ -57,6 +57,7 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 /* ラック */
 .rack{position:absolute;left:0;width:390px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .rack::-webkit-scrollbar{display:none}
+#pickRack,#pickRack .in{cursor:pointer;touch-action:pan-x} 
 .rack .in{position:relative;height:100%}
 #homeRack{touch-action:pan-x;cursor:grab}#homeRack:active{cursor:grabbing}
 .it img.g{transform-origin:50% 0}
@@ -411,9 +412,31 @@ function buildRack(el,items,interactive){
  const sizeIt=()=>{let w=0;inner.querySelectorAll('.it').forEach(b=>{w=Math.max(w,b.offsetLeft+b.offsetWidth)});inner.style.width=Math.max(390,w+(over?10:0))+'px'};
  inner.querySelectorAll('img').forEach(im=>{if(im.complete)sizeIt();else im.onload=sizeIt});sizeIt();
  el.scrollLeft=over?120:0;el.style.pointerEvents='';rackSway(el)}
-function syncPick(){const r=$('#pickRack');r.classList.toggle('sel',picked.length>=3);r.querySelectorAll('.it').forEach(b=>b.classList.toggle('on',picked.includes(b.dataset.id)));
+function syncPick(){const r=$('#pickRack');r.classList.toggle('sel',picked.length>=3);r.querySelectorAll('.it').forEach(b=>{const on=picked.includes(b.dataset.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const any=picked.length>0;$('#pTtl').textContent=any?'選んだ服で探しますか？':'登録した服を選んでみよう';$('#pSub').hidden=any;$('#pGo').disabled=!any}
-$('#pickRack').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const id=b.dataset.id,i=picked.indexOf(id);
+/* 選択画面：重なった服の描画順とタップ判定を分離する。
+   各服の中心線の中間を境界とし、手前の袖や透明な画像枠に遮られないようにする。
+   viewport 座標の実測値を使うので横スクロール・画面倍率にも追従する。 */
+function pickRackTarget(r,e){
+ const direct=e.target.closest('.it');
+ if(e.detail===0&&direct&&r.contains(direct))return direct; // キーボード操作
+ const x=e.clientX,y=e.clientY,items=[...r.querySelectorAll('.it')];
+ const inside=q=>x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;
+ for(const b of items){if(b.classList.contains('on')&&inside(b.querySelector('.ck').getBoundingClientRect()))return b;}
+ // 各服を縦長の選択レーンとして扱う。画像の高さ・透明部分・袖の重なりで判定先を変えない。
+ const bounds=r.getBoundingClientRect(), scale=bounds.width/r.offsetWidth;
+ const lanes=items.map(b=>{
+  const q=b.getBoundingClientRect(), im=b.querySelector('img.g');
+  return {b,x:(q.left+q.right)/2,left:q.left,right:q.right,top:q.top,bottom:q.top+im.offsetHeight*scale,baseBottom:bounds.top+(b.offsetTop+im.offsetHeight)*scale};
+ }).filter(o=>o.right>o.left&&o.bottom>o.top);
+ if(!lanes.length||!inside(bounds))return null;
+ const top=Math.min(...lanes.map(o=>o.top)),bottom=Math.max(...lanes.map(o=>Math.max(o.bottom,o.baseBottom)));
+ if(y<top||y>bottom||x<Math.min(...lanes.map(o=>o.left))||x>Math.max(...lanes.map(o=>o.right)))return null;
+ let best=null,dist=Infinity;
+ for(const o of lanes){const d=Math.abs(x-o.x);if(d<dist){dist=d;best=o.b;}}
+ return best;
+}
+$('#pickRack').addEventListener('click',e=>{const b=pickRackTarget(e.currentTarget,e);if(!b)return;const id=b.dataset.id,i=picked.indexOf(id);
  if(i>=0)picked.splice(i,1);else{if(picked.length>=3){toast('選べるのは3着までです');return}picked.push(id)}syncPick()});
 
 /* ---------- 2枚目の流れる服 ---------- */
