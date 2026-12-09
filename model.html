@@ -414,7 +414,7 @@ function buildRack(el,items,interactive){
  el.scrollLeft=over?120:0;el.style.pointerEvents='';rackSway(el)}
 function syncPick(){const r=$('#pickRack');r.classList.toggle('sel',picked.length>=3);r.querySelectorAll('.it').forEach(b=>{const on=picked.includes(b.dataset.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const any=picked.length>0;$('#pTtl').textContent=any?'選んだ服で探しますか？':'登録した服を選んでみよう';$('#pSub').hidden=any;$('#pGo').disabled=!any}
-/* 選択画面：重なった服の描画順とタップ判定を分離する。
+/* 選択・削除画面共通：重なった服の描画順とタップ判定を分離する。
    各服の中心線の中間を境界とし、手前の袖や透明な画像枠に遮られないようにする。
    viewport 座標の実測値を使うので横スクロール・画面倍率にも追従する。 */
 function pickRackTarget(r,e){
@@ -501,7 +501,7 @@ function homeSel(id){homeSelId=id;const r=$('#homeRack'),h=$('#s-home');r.classL
  r.querySelectorAll('.it').forEach(b=>b.classList.toggle('lift',b.dataset.id===id));
  if(id){const b=r.querySelector(`.it[data-id="${CSS.escape(id)}"]`);if(b){const l=b.offsetLeft-r.scrollLeft,w=b.offsetWidth;if(l<8||l+w>382)r.scrollTo({left:b.offsetLeft-(390-w)/2,behavior:'smooth'})}}
  $$('#s-home .hb').forEach(b=>b.tabIndex=id?-1:0);if(id)setTimeout(()=>$('#hKeep').focus({preventScroll:true}),50)}
-$('#homeRack').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b){if(homeSelId)homeSel(null);return}homeSel(homeSelId===b.dataset.id?null:b.dataset.id)});
+$('#homeRack').addEventListener('click',e=>{const b=pickRackTarget(e.currentTarget,e);if(!b){if(homeSelId)homeSel(null);return}homeSel(homeSelId===b.dataset.id?null:b.dataset.id)});
 $('#hKeep').onclick=()=>homeSel(null);
 $('#hDel').onclick=async()=>{const id=homeSelId;if(!id)return;const r=$('#homeRack'),b=r.querySelector(`.it[data-id="${CSS.escape(id)}"]`),sl=r.scrollLeft;
  if(b)b.classList.add('gone');
