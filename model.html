@@ -1570,7 +1570,7 @@ function pantsGrade(type,size,height,waist,hem){
  // 太さ（ウエスト・ヒップ・太もも・裾）は「推定ウエストに合うサイズ」との差で決める（体重を反映）。丈は身長で決める。
  const fitW=pantsWaistFit(t,size,h,Number(modelSettings.weight)||0);
  const dWidth=fitW.diff; // ＋なら大きい（ゆるい）、－なら小さい（きつい）
- pantsSizeNote=dWidth<=-PANTS_TOO_SMALL_STEPS?'このサイズは小さい可能性があります':'';
+ /* 「このサイズは小さい可能性があります」は表示しない（サイズの判断は商品情報に任せる） */
  const width=limit(B.width*(1+PANTS_WIDTH_PER_STEP[t]*dWidth),PANTS_MIN_WIDTH,1.55); // 体より細くはならない
  const length=(target-waist)/Math.max(1,hem-waist);
  const waistWidth=PANTS_WAIST_SCALE*limit(1+PANTS_WIDTH_PER_STEP[t]*dWidth*.6,.9,1.25); // ウエスト：体に合った幅を基準に、サイズの差だけ少し変える
