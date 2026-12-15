@@ -139,8 +139,17 @@ button:not(:disabled):not(.it):active{filter:brightness(.86)}
 
 /* 新デザイン：切り替えは商品カードの上。歯車でモデル設定（Claude追加） */
 .model-switch{position:absolute;top:529px;left:50%;transform:translateX(-50%);z-index:5;display:flex;width:246px;height:38px;background:#E1E7EE;border-radius:19px;padding:3px;gap:0}
-.model-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid transparent;background:transparent;border-radius:16px;font-size:12px;font-weight:500;padding:0 8px;color:#6E7F91}
-.model-switch [aria-pressed="true"]{background:#fff;border-color:#C9D7E6;color:var(--navy);font-weight:700}
+.model-switch button{position:relative;z-index:1;transition:color .28s ease;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid transparent;background:transparent;border-radius:16px;font-size:12px;font-weight:500;padding:0 8px;color:#6E7F91}
+.model-switch [aria-pressed="true"]{color:var(--navy);font-weight:700}
+/* 白い板がすべって、選んだほうへ移動する（Claude追加） */
+.model-switch::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:#fff;border:1px solid #C9D7E6;border-radius:16px;box-sizing:border-box;transition:transform .34s cubic-bezier(.25,.8,.25,1)}
+.model-switch.on-model::before{transform:translateX(100%)}
+/* 押している間は少し色をつける（ボタンだと分かるように） */
+.model-switch button{transition:color .28s ease,background-color .12s ease}
+.model-switch button:active{background-color:rgba(35,47,62,.10)}
+.model-switch .gear-btn:active{background-color:rgba(35,47,62,.14)}
+.model-switch #cFlatView[aria-pressed="true"]:active{background-color:transparent} /* 平置き表示中に「平置きで見る」を押しても何も起きないので、色もつけない */
+@media(prefers-reduced-motion:reduce){.model-switch::before{transition:none}}
 .model-switch .gear-btn{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:-4px;border-radius:50%;color:inherit;cursor:pointer}
 .model-switch .gear{display:block}
 #cModel{left:19.5px;top:14px;width:351px;height:545.4px} /* 切り替えの上に収まるよう 90% に縮小（床は 505px あたり） */
@@ -1300,7 +1309,7 @@ const modelDefaults=Object.freeze({female:Object.freeze({height:158,weight:55}),
 const modelSettings={type:'female',...modelDefaults.female};
 const modelMeasurementsByType={female:{...modelDefaults.female},male:{...modelDefaults.male}};
 // 女性モデルのみ着られる服。表示中は女性モデルに固定し、モデル設定で男性を選べない。
-const femaleOnlyProductIds=new Set(['n1','n2','n3','n4','n5','n7','n8','n9','p7','n38','n53','n20','n21','n22','n23','n24','n25','n26','n27','n13','n15']); // スカートはすべて女性のみ。ヘリンボーンワイド・ハイウエストフレアも女性のみ
+const femaleOnlyProductIds=new Set(['n1','n2','n3','n4','n5','n7','n8','n9','p7','n38','n53','n20','n21','n22','n23','n24','n25','n26','n27','n13','n15','p4']); // p4 ライトウォッシュ スキニーデニムも女性のみ // スカートはすべて女性のみ。ヘリンボーンワイド・ハイウエストフレアも女性のみ
 let maleBeforeFemaleOnly=false;
 /* 手持ちの服で女性モデルのみ：クルーネックカーディガン・ボートネックニット・スキッパーポロ・ボウタイブラウス・ドットシアーブラウス・ペイズリーティアードスカート・タックワイドパンツ・デニムショートパンツ・スウェットジョガーパンツ・ロングデニムスカート・プリーツスカート */
 const femaleOnlyClosetIds=new Set(['my_6','my_7','my_8','my_9','my_10','my_11','my_12','my_13','my_16','my_17','my_20']);
@@ -1557,7 +1566,7 @@ const PANTS_STEP_CM={male:6,female:4};
 const PANTS_BASE={male:{width:1.132,hem:464.6},female:{width:1.052,hem:463.5}};
 // 推定ウエスト（Claude追加）：その身長の平均体重のとき、無印良品のサイズ表のウエストの真ん中。体重が平均より重いほど太い。
 // 男性 S68〜76・M76〜84・L84〜92・XL92〜100cm、女性 S58〜64・M63〜69・L68〜74・XL73〜79cm。
-const PANTS_WAIST_CENTER={male:{S:72,M:80,L:88,XL:96},female:{S:62,M:66,L:70,XL:74}}; // 女性パンツ：ウエストは1サイズ4cm
+const PANTS_WAIST_CENTER={male:{S:74,M:80,L:86,XL:92},female:{S:62,M:66,L:70,XL:74}}; // 女性パンツ：ウエストは1サイズ4cm
 const PANTS_WAIST_EXP=.6,PANTS_MIN_WIDTH=1.0,PANTS_TOO_SMALL_STEPS=1.5;let pantsSizeNote='';
 function pantsAverageWeight(t,h){return t==='male'?maleAverageWeight(h):Math.round(20.5*Math.pow(h/100,2));}
 function pantsEstimatedWaist(t,h,w){
@@ -1582,19 +1591,22 @@ function skirtGrade(type,size,height){
 function outfit_isPants(layout,cat){return cat==='pants'&&!layout.shorts&&!layout.skirt;}
 /* 女性パンツの丈（新方式）：股下は商品ごとの基準（M）に、1サイズ1cmずつ足し引き。体の股下は身長の45%。
    身長と服のサイズは別々に効く（158cm・M・標準丈が、これまでの基準の見え方）（Claude追加） */
-const PANTS_INSEAM_M={standard:71,long:80},PANTS_INSEAM_STEP=1,BODY_INSEAM_RATE=.45,FIGURE_UNITS=475;
+const PANTS_INSEAM_M={standard:71,long:75},PANTS_INSEAM_M_MALE={standard:74,long:79},PANTS_INSEAM_STEP=1,BODY_INSEAM_RATE=.45,FIGURE_UNITS=475;
 const longPantsIds=new Set(['n13','n15','n16','n17','n18','n34','n36','n45','n51','p1','p2']);
-function femalePantsHem(size,h,pid){
- const inseam=PANTS_INSEAM_M[longPantsIds.has(pid)?'long':'standard']+PANTS_INSEAM_STEP*(sizeIndex(size)-1);
- const u=FIGURE_UNITS/h; // 体の 1cm が絵の何単位か
- const extra=(inseam-BODY_INSEAM_RATE*h)-(71-BODY_INSEAM_RATE*158); // ＋なら長い（床に近づく）
- return PANTS_BASE.female.hem+extra*u;
+function femalePantsHem(size,h,pid,t='female'){
+ /* 男性も同じ考え方：基準は 170cm・M・標準丈（股下74cm）が、これまでの男性の基準の見え方 */
+ const male=t==='male',tbl=male?PANTS_INSEAM_M_MALE:PANTS_INSEAM_M,refH=male?170:158;
+ const inseam=tbl[longPantsIds.has(pid)?'long':'standard']+PANTS_INSEAM_STEP*(sizeIndex(size)-1);
+ const u=FIGURE_UNITS/h; // 体の 1cm が絵の何単位か（男女とも、全身が約475単位）
+ const extra=(inseam-BODY_INSEAM_RATE*h)-(tbl.standard-BODY_INSEAM_RATE*refH); // ＋なら長い（床に近づく）
+ const raw=PANTS_BASE[male?'male':'female'].hem+extra*u;
+ return raw>496?496+(raw-496)*.5:raw; // 床でたまる分は少しずつ（小柄な人の L と XL が同じ丈にならない）
 }
 function pantsGrade(type,size,height,waist,hem,pid){
  const t=type==='male'?'male':'female',refs=pantsReferenceHeights[t],h=Number(height)||refs.M;
  const d=((refs[size]??refs.M)-h)/PANTS_STEP_CM[t]; // ＋なら服が大きい（何段上か）
  const B=PANTS_BASE[t];
- if(t==='female'){const fh=femalePantsHem(size,h,pid),fwFit=pantsWaistFit(t,size,h,Number(modelSettings.weight)||0);
+ {const fh=femalePantsHem(size,h,pid,t),fwFit=pantsWaistFit(t,size,h,Number(modelSettings.weight)||0);
   const fw=limit(B.width*(1+PANTS_WIDTH_PER_STEP[t]*fwFit.diff),PANTS_MIN_WIDTH,1.55);
   return {width:fw,length:(limit(fh,PANTS_MIN_HEM,512)-waist)/Math.max(1,hem-waist),sleeve:1,identity:false,pants:true,step:(fh-B.hem)/PANTS_HEM_PER_STEP,waistWidth:PANTS_WAIST_SCALE*limit(1+PANTS_WIDTH_PER_STEP[t]*fwFit.diff*.6,.9,1.25)};}
  /* 丈が短くなる側は、一定の高さ(440)より上では少しずつしか上がらないようにする（背が高い人でも、どのサイズも同じ丈にならない）（Claude追加） */
@@ -6904,7 +6916,7 @@ function setModelView(active){
  $('#cBottom').hidden=active;
  if(!active){const sm=$('#cModelTools small');sm.textContent=MODEL_NOTE_DEFAULT;sm.style.color='';}
  $('#cFlatView').setAttribute('aria-pressed',String(!active));
- $('#cModelView').setAttribute('aria-pressed',String(active));
+ $('#cModelView').setAttribute('aria-pressed',String(active));$('.model-switch').classList.toggle('on-model',active);
  if(active)drawModel();
 }
 const modelDialog=$('#cModelDialog'),modelForm=$('#cModelForm');
@@ -6918,7 +6930,10 @@ const MODEL_NOTE_DEFAULT='※着用イメージ・サイズは参考程度にご
 $('#cModelView').onclick=e=>{
  // 歯車：モデル表示にしてからモデル設定を開く
  if(e.target.closest('#cModelGear')){if(!modelActive)setModelView(true);$('#cModelEdit').onclick();return;}
- setModelView(true);
+ if(modelActive||$('.model-switch').classList.contains('on-model')){if(!modelActive)setModelView(true);$('#cModelEdit').onclick();return;} // モデル表示中にもう一度押すと、モデル設定が開く
+ // 先に切り替えボタンの板を動かし始めてから、重いモデルの描画をする（動きが止まらないように）
+ $('.model-switch').classList.add('on-model');$('#cModelView').setAttribute('aria-pressed','true');$('#cFlatView').setAttribute('aria-pressed','false');
+ setTimeout(()=>{if(!modelActive)setModelView(true)},300); // 板が動き終わるころに描く
 };
 $('#cModelGear').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!modelActive)setModelView(true);$('#cModelEdit').onclick();}});
 $('#cFlatView').onclick=()=>setModelView(false);
