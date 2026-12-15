@@ -6930,8 +6930,9 @@ function closeModelDialog(){
    iPhone の画面上端は、ページの theme-color の色で塗られるため（Claude追加） */
 (()=>{const meta=document.querySelector('meta[name="theme-color"]'),base=meta?meta.content:'#ffffff';
  const sync=()=>{const dim=document.getElementById('cOv')?.classList.contains('on')||(document.getElementById('cModelDialog')&&!document.getElementById('cModelDialog').hidden);
-  const c=dim?'#cccccc':base;if(meta&&meta.content!==c)meta.content=c;document.documentElement.style.backgroundColor=dim?c:'';document.body.style.backgroundColor=dim?c:'';};
- const mo=new MutationObserver(sync);['cOv','cModelDialog'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['class','hidden']})});sync();})();
+  const intro=document.getElementById('s-intro')?.classList.contains('on'); // 最初の画面：上の服の写真の平均の色にする
+  const c=dim?'#cccccc':intro?'#c7bdbd':base;if(meta&&meta.content!==c)meta.content=c;document.documentElement.style.backgroundColor=dim||intro?c:'';document.body.style.backgroundColor=dim||intro?c:'';};
+ const mo=new MutationObserver(sync);['cOv','cModelDialog','s-intro'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['class','hidden']})});sync();})();
 const MODEL_NOTE_DEFAULT='※着用イメージ・サイズは参考程度にご確認ください。';
 $('#cModelView').onclick=e=>{
  // 歯車：モデル表示にしてからモデル設定を開く
